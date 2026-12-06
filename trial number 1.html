@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Patients File</title>
+<style>
+:root{--ink:#1B2433;--bg:#EEF1F5;--card:#fff;--line:#D3DAE4;--acc:#1F4FD8;--red:#B3261E;--mut:#5F6B7D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px;flex:1;min-width:150px;letter-spacing:.3px}
+button,.btn{font:inherit;border:0;border-radius:6px;padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer}
+button.g{background:transparent;border:1px solid #ffffff66;color:#fff}
+button.l{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.d{background:transparent;color:var(--red);border:1px solid var(--red);padding:4px 10px;font-size:14px}
+:focus-visible{outline:3px solid #7aa2ff;outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:16px}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut)}
+.bar{display:flex;gap:8px;margin-bottom:8px}.bar select{width:200px}
+.cnt{font-size:14px;color:var(--mut);margin:6px 2px}
+.row{background:var(--card);border:1px solid var(--line);border-right:5px solid var(--acc);border-radius:6px;padding:10px 14px;margin-bottom:6px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;cursor:pointer}
+.row b{flex:1;min-width:140px}.row span{color:var(--mut);font-size:14px}
+.tag{background:#E4EBFF;color:var(--acc)!important;padding:1px 10px;border-radius:99px}
+.empty,.err{background:#fff;border:1px dashed var(--line);padding:24px;border-radius:8px;text-align:center}
+.alert{background:#FDECEA;color:var(--red);border:1px solid #F3B8B3;border-radius:6px;padding:8px 12px;margin:8px 0;font-weight:600}
+.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+.tabs button{background:#DDE3EC;color:var(--ink);border-radius:8px 8px 0 0;padding:9px 16px;white-space:nowrap}
+.tabs button.on{background:var(--card);color:var(--acc);font-weight:700}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:0 0 8px 8px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.w{grid-column:1/-1}
+.ck{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;color:var(--ink);font-size:16px}.ck input{width:auto}
+.vis{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.tot{display:flex;gap:20px;flex-wrap:wrap;font-weight:600;margin:10px 0}
+.case{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:14px}
+.case h3{margin:0 0 8px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cols h4{margin:0 0 6px;color:var(--mut);font-weight:600}
+figure{margin:0 0 10px;border:1px solid var(--line);border-radius:6px;padding:6px}
+figure img{width:100%;border-radius:4px;cursor:zoom-in;display:block}
+figcaption{font-size:13px;color:var(--mut);margin:4px 0}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#lb img{max-width:96vw;max-height:96vh}
+#pr{display:none;direction:rtl;color:#000;font-size:12px;line-height:1.5}
+#pr h1{font-size:18px;margin:0}#pr h2{font-size:14px;margin:12px 0 4px;border-bottom:1px solid #999}#pr h4{margin:4px 0;font-size:12px}
+#pr table{width:100%;border-collapse:collapse}#pr th,#pr td{border:1px solid #bbb;padding:3px 6px;text-align:right;vertical-align:top}
+#pr th{background:#f0f0f0;font-weight:600}#pr .kv th{width:22%}
+#pr .al{border:1px solid #B3261E;color:#B3261E;padding:4px 8px;margin:6px 0;font-weight:700}
+#pr .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pr figure{margin:0 0 6px;padding:3px;border:1px solid #ccc}#pr figure img{width:100%;cursor:auto}#pr figcaption{font-size:10px}
+@media print{body{background:#fff}header,main,#lb{display:none!important}#pr{display:block}.sheet{break-after:page}.sheet:last-child{break-after:auto}#pr figure,#pr tr{break-inside:avoid}@page{size:A4;margin:12mm}}
+</style></head><body>
+<header><h1 id="ttl">The Patients File</h1>
+<button onclick="newP()">+ مريض جديد</button>
+<button class="g" onclick="rep()">تقرير اليوم / PDF</button>
+<button class="g" onclick="exp()">نسخة احتياطية</button>
+<button class="g" onclick="$('#imp').click()">استرجاع نسخة</button>
+<input type="file" id="imp" accept=".json" hidden></header>
+<main id="app"></main><div id="pr"></div><div id="lb" onclick="this.style.display='none'"><img alt=""></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const R=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const S=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+let db,P=null,PH=[],tab='info',clinics=[],q='',cf='',all=[],timer,bk='',lastCase='',lastKind='pre';
+const CONDS=['سكر','ضغط','قلب','كبد','كلى','أمراض دم / نزيف','ربو','مسيّل دم (أسبرين / وارفارين)','حمل / رضاعة'];
+const KINDS={pre:'قبل العلاج (Pre-op)',post:'بعد العلاج (Post-op)',xray:'أشعة',other:'أخرى'};
+const rq=indexedDB.open('patientsfile',1);
+rq.onupgradeneeded=e=>{const d=e.target.result;d.createObjectStore('patients',{keyPath:'id'});d.createObjectStore('photos',{keyPath:'id'}).createIndex('pid','pid');d.createObjectStore('meta',{keyPath:'k'})};
+rq.onerror=()=>{$('#app').innerHTML='<p class="err">المتصفح مش سامح بالتخزين. افتح الملف في متصفح عادي مش وضع الخصوصية (Private).</p>'};
+rq.onsuccess=async()=>{db=rq.result;const m=await R(S('meta').get('clinics'));clinics=m?m.v:[];bk=(await R(S('meta').get('bk')))?.v||'';await loadAll();home();navigator.storage?.persist?.()};
+const loadAll=async()=>{all=await R(S('patients').getAll())};
+const saveClinics=()=>R(S('meta','readwrite').put({k:'clinics',v:clinics}));
+const sv=()=>{P.upd=Date.now();clearTimeout(timer);timer=setTimeout(flush,300)};
+const flush=()=>{clearTimeout(timer);return P?R(S('patients','readwrite').put(P)):0};
+const lastV=p=>[p.firstVisit,...(p.visits||[]).map(v=>v.date)].filter(Boolean).sort().pop()||'';
+function askClinic(){const n=(prompt('اسم العيادة الجديدة')||'').trim();if(n&&!clinics.includes(n)){clinics.push(n);saveClinics()}return n}
+const clinicSel=(attr,val)=>`<select ${attr}><option value="" ${val?'':'selected'}>— اختر العيادة —</option>${clinics.map(c=>`<option ${c===val?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">+ عيادة جديدة…</option></select>`;
+function home(){P=null;$('#ttl').textContent='The Patients File';
+$('#app').innerHTML=`<div class="bar"><input id="q" type="search" placeholder="ابحث بالاسم أو التليفون أو رقم الملف" value="${esc(q)}"><select id="cf"><option value="">كل العيادات</option>${clinics.map(c=>`<option ${c===cf?'selected':''}>${esc(c)}</option>`).join('')}</select></div><div id="lst"></div>`;
+$('#q').oninput=e=>{q=e.target.value.trim();lst()};$('#cf').onchange=e=>{cf=e.target.value;lst()};lst()}
+function lst(){const list=all.filter(p=>(!cf||p.clinic===cf)&&(!q||[p.name,p.phone,p.phone2,p.no].join(' ').includes(q))).sort((a,b)=>b.upd-a.upd);
+$('#lst').innerHTML=`<div class="cnt">${list.length} مريض${bk?' · آخر نسخة احتياطية: '+bk:' · لسه ماعملتش نسخة احتياطية'}</div>`+(list.map(p=>`<div class="row" tabindex="0" onclick="openP('${p.id}')" onkeydown="if(event.key==='Enter')openP('${p.id}')"><b>${esc(p.name||'بدون اسم')}</b><span>#${p.no}</span><span dir="ltr">${esc(p.phone)}</span>${p.clinic?`<span class="tag">${esc(p.clinic)}</span>`:''}<span>آخر زيارة: ${lastV(p)}</span></div>`).join('')||'<p class="empty">مفيش مرضى لسه. دوس «مريض جديد» عشان تبدأ.</p>')}
+async function newP(){await flush();const n=Math.max(0,...all.map(p=>+p.no||0))+1;const lc=(await R(S('meta').get('last')))?.v||'';
+P={id:uid(),no:String(n).padStart(4,'0'),name:'',clinic:lc,firstVisit:today(),conds:[],visits:[],upd:Date.now()};all.push(P);PH=[];tab='info';await flush();show()}
+async function openP(id){P=all.find(p=>p.id===id);PH=await R(S('photos').index('pid').getAll(id));tab='info';show()}
+async function back(){await flush();home()}
+const f=(k,l,t='text',w='')=>`<label class="${w}">${l}<input data-k="${k}" type="${t}" value="${esc(P[k])}"></label>`;
+const ta=(k,l)=>`<label class="w">${l}<textarea data-k="${k}">${esc(P[k])}</textarea></label>`;
+function show(){$('#ttl').textContent='The Patients File';const al=(P.conds.length?'أمراض: '+P.conds.join('، '):'')+(P.allergy?(P.conds.length?' | ':'')+'حساسية: '+P.allergy:'');
+const T=[['info','البيانات'],['med','التاريخ الطبي'],['dent','التاريخ السني'],['ph','الصور'],['vis','الزيارات']];
+$('#app').innerHTML=`<button class="l" onclick="back()">← كل المرضى</button> <button class="l" onclick="printP()">طباعة الملف / PDF</button><h2 style="margin:10px 0 0"><span id="hn">${esc(P.name||'مريض جديد')}</span> <small style="color:var(--mut)">#${P.no}</small>${P.clinic?` <span class="tag" style="font-size:14px">${esc(P.clinic)}</span>`:''}</h2>${al?`<div class="alert">⚠ ${esc(al)}</div>`:''}<div class="tabs">${T.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="tab='${t[0]}';show()">${t[1]}</button>`).join('')}</div><div class="pane">${pane()}</div>`;if(tab==='vis')tot()}
+function pane(){if(tab==='info')return`<div class="grid">${f('name','الاسم','text','w')}${f('age','السن','number')}<label>النوع<select data-k="gender"><option></option><option ${P.gender==='ذكر'?'selected':''}>ذكر</option><option ${P.gender==='أنثى'?'selected':''}>أنثى</option></select></label>${f('dob','تاريخ الميلاد','date')}${f('phone','التليفون','tel')}${f('phone2','تليفون تاني (طوارئ)','tel')}${f('job','الوظيفة')}${f('address','العنوان','text','w')}<label>قابلته في أنهي عيادة؟${clinicSel('data-k="clinic"',P.clinic)}</label>${f('firstVisit','تاريخ أول زيارة','date')}</div>`;
+if(tab==='med')return`<p>${CONDS.map(c=>`<label class="ck"><input type="checkbox" data-c="${c}" ${P.conds.includes(c)?'checked':''}>${c}</label>`).join('')}</p><div class="grid">${ta('meds','الأدوية الحالية')}${ta('allergy','الحساسية (بنسلين، لاتكس، مخدر…)')}${ta('surgeries','عمليات جراحية / دخول مستشفى')}${f('smoking','التدخين')}${ta('medNotes','ملاحظات طبية تانية')}</div>`;
+if(tab==='dent')return`<div class="grid">${ta('cc','الشكوى الرئيسية')}${f('prevDentist','الدكتور / العيادة اللي قبلي','text','w')}${ta('prevTx','العلاجات السابقة (حشوات، عصب، تركيبات، خلع، تقويم)')}${f('lastDental','آخر زيارة لدكتور أسنان','date')}${f('lastReason','سببها')}${f('habits','عادات (تفريش، خيط، صرير، مص صوابع)','text','w')}${ta('anes','مشاكل سابقة مع التخدير أو العلاج')}</div>`;
+if(tab==='vis'){return`<button onclick="addV()">+ زيارة جديدة</button><div class="tot" id="tot"></div>`+(P.visits.map((v,i)=>[v,i]).sort((a,b)=>(b[0].date||'').localeCompare(a[0].date||'')).map(([v,i])=>`<div class="vis"><div class="grid"><label>التاريخ<input type="date" data-v="${i}:date" value="${esc(v.date)}"></label><label>العيادة${clinicSel(`data-v="${i}:clinic"`,v.clinic)}</label>${[['proc','الإجراء'],['teeth','الأسنان'],['cost','التكلفة','number'],['paid','المدفوع','number']].map(x=>`<label>${x[1]}<input type="${x[2]||'text'}" data-v="${i}:${x[0]}" value="${esc(v[x[0]])}"></label>`).join('')}<label class="w">ملاحظات<textarea data-v="${i}:notes">${esc(v.notes)}</textarea></label></div><button class="d" onclick="delV(${i})">حذف الزيارة</button></div>`).join('')||'<p class="empty">مفيش زيارات متسجلة.</p>')}
+const cases=[...new Set(PH.map(x=>x.case||'بدون عنوان'))];
+const cap=x=>`<figure><img src="${x.img}" alt="" onclick="zoom('${x.id}')"><figcaption>${esc(x.date)}${x.tooth?' · سن '+esc(x.tooth):''}${x.note?'<br>'+esc(x.note):''}</figcaption><button class="d" onclick="delPh('${x.id}')">حذف</button></figure>`;
+const col=(g,ks)=>`<div><h4>${ks.map(k=>KINDS[k]).join(' / ')}</h4>${g.filter(x=>ks.includes(x.kind)).sort((a,b)=>a.date.localeCompare(b.date)).map(cap).join('')}</div>`;
+return`<div class="grid"><label>الحالة / الإجراء<input id="pc" list="cl" value="${esc(lastCase)}" placeholder="مثال: علاج عصب سن 36"><datalist id="cl">${cases.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label>النوع<select id="pk">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===lastKind?'selected':''}>${v}</option>`).join('')}</select></label><label>السن<input id="pt"></label><label>التاريخ<input id="pd" type="date" value="${today()}"></label><label class="w">ملاحظة<input id="pn"></label><label class="w">الصور (ممكن أكتر من صورة)<input id="pf" type="file" accept="image/*" multiple></label></div><p><button onclick="addPh()">إضافة الصور</button></p>`+cases.map(c=>{const g=PH.filter(x=>(x.case||'بدون عنوان')===c);return`<section class="case"><h3>${esc(c)}</h3><div class="cols">${col(g,['pre'])}${col(g,['post'])}${col(g,['xray','other'])}</div></section>`}).join('')||'<p class="empty">مفيش صور لسه.</p>'}
+document.addEventListener('input',e=>{const t=e.target;if(!P)return;const k=t.dataset.k,v=t.dataset.v;
+if(k){if(k==='clinic'&&t.value==='__new'){const n=askClinic();if(n)P.clinic=n;show();sv();return}P[k]=t.value;
+if(k==='clinic')R(S('meta','readwrite').put({k:'last',v:t.value}));if(k==='name')$('#hn').textContent=t.value||'مريض جديد';sv()}
+else if(v){const[i,fl]=v.split(':');if(t.value==='__new'){const n=askClinic();if(n)P.visits[i].clinic=n;show();sv();return}P.visits[i][fl]=t.value;tot();sv()}});
+document.addEventListener('change',e=>{const c=e.target.dataset.c;if(c&&P){P.conds=e.target.checked?[...P.conds,c]:P.conds.filter(x=>x!==c);sv()}});
+function tot(){const el=$('#tot');if(!el)return;const c=P.visits.reduce((a,v)=>a+(+v.cost||0),0),p=P.visits.reduce((a,v)=>a+(+v.paid||0),0);el.innerHTML=`<span>الإجمالي: ${c}</span><span>المدفوع: ${p}</span><span style="color:${c>p?'var(--red)':'inherit'}">المتبقي: ${c-p}</span>`}
+function addV(){P.visits.push({date:today(),clinic:P.clinic});sv();show()}
+function delV(i){if(confirm('تمسح الزيارة دي؟')){P.visits.splice(i,1);sv();show()}}
+const comp=f=>new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.82))};im.src=URL.createObjectURL(f)});
+async function addPh(){const fs=[...$('#pf').files];if(!fs.length)return alert('اختار صورة الأول');lastCase=$('#pc').value.trim();lastKind=$('#pk').value;
+const b={pid:P.id,case:lastCase,kind:lastKind,tooth:$('#pt').value.trim(),date:$('#pd').value||today(),note:$('#pn').value.trim()};
+for(const fl of fs){const x={...b,id:uid(),img:await comp(fl)};await R(S('photos','readwrite').put(x));PH.push(x)}sv();show()}
+async function delPh(id){if(confirm('تمسح الصورة دي؟')){await R(S('photos','readwrite').delete(id));PH=PH.filter(x=>x.id!==id);show()}}
+function zoom(id){$('#lb img').src=PH.find(x=>x.id===id).img;$('#lb').style.display='flex'}
+async function exp(){await flush();const d={v:1,patients:await R(S('patients').getAll()),photos:await R(S('photos').getAll()),clinics};
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='patients-file-backup-'+today()+'.json';a.click();
+bk=today();R(S('meta','readwrite').put({k:'bk',v:bk}));if(!P)lst()}
+$('#imp').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());
+if(!confirm('هيتم دمج '+d.patients.length+' مريض مع البيانات الحالية. تكمل؟'))return;
+for(const p of d.patients)await R(S('patients','readwrite').put(p));for(const x of d.photos)await R(S('photos','readwrite').put(x));
+clinics=[...new Set([...clinics,...(d.clinics||[])])];await saveClinics();await loadAll();home();alert('تم الاسترجاع')}catch{alert('الملف ده مش نسخة احتياطية صالحة')}e.target.value=''};
+const INFO=[['age','السن'],['gender','النوع'],['dob','تاريخ الميلاد'],['phone','التليفون'],['phone2','تليفون الطوارئ'],['job','الوظيفة'],['address','العنوان'],['clinic','العيادة'],['firstVisit','أول زيارة']];
+const MED=[['condsTxt','أمراض مزمنة'],['meds','الأدوية'],['allergy','الحساسية'],['surgeries','عمليات / مستشفى'],['smoking','التدخين'],['medNotes','ملاحظات']];
+const DENT=[['cc','الشكوى الرئيسية'],['prevDentist','الدكتور السابق'],['prevTx','العلاجات السابقة'],['lastDental','آخر زيارة'],['lastReason','السبب'],['habits','العادات'],['anes','مشاكل التخدير']];
+const kv=(a,p)=>{const r=a.filter(x=>p[x[0]]);return r.length?`<table class="kv">${r.map(x=>`<tr><th>${x[1]}</th><td>${esc(p[x[0]])}</td></tr>`).join('')}</table>`:'<p>—</p>'};
+function sheet(p,ph,only){const vs=[...(p.visits||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+const c=vs.reduce((a,v)=>a+(+v.cost||0),0),pd=vs.reduce((a,v)=>a+(+v.paid||0),0);
+const pics=only?ph.filter(x=>x.date===only):ph,cases=[...new Set(pics.map(x=>x.case||'بدون عنوان'))];
+const fg=x=>`<figure><img src="${x.img}" alt=""><figcaption>${esc(x.date)}${x.tooth?' · سن '+esc(x.tooth):''}${x.note?' · '+esc(x.note):''}</figcaption></figure>`;
+const col=(g,ks)=>`<div><h4>${ks.map(k=>KINDS[k]).join(' / ')}</h4>${g.filter(x=>ks.includes(x.kind)).sort((a,b)=>a.date.localeCompare(b.date)).map(fg).join('')}</div>`;
+const al=(p.conds.length?'أمراض: '+p.conds.join('، '):'')+(p.allergy?(p.conds.length?' | ':'')+'حساسية: '+p.allergy:'');
+return`<section class="sheet"><h1>${esc(p.name||'بدون اسم')} <small>#${p.no}</small></h1><div>تاريخ الطباعة: ${today()}</div>${al?`<div class="al">⚠ ${esc(al)}</div>`:''}<h2>البيانات الشخصية</h2>${kv(INFO,p)}<h2>التاريخ الطبي</h2>${kv(MED,{...p,condsTxt:p.conds.join('، ')})}<h2>التاريخ السني</h2>${kv(DENT,p)}<h2>الزيارات</h2>${vs.length?`<table><tr><th>التاريخ</th><th>العيادة</th><th>الإجراء</th><th>الأسنان</th><th>التكلفة</th><th>المدفوع</th><th>ملاحظات</th></tr>${vs.map(v=>`<tr><td>${esc(v.date)}</td><td>${esc(v.clinic)}</td><td>${esc(v.proc)}</td><td>${esc(v.teeth)}</td><td>${esc(v.cost)}</td><td>${esc(v.paid)}</td><td>${esc(v.notes)}</td></tr>`).join('')}</table><p>الإجمالي ${c} · المدفوع ${pd} · المتبقي ${c-pd}</p>`:'<p>—</p>'}<h2>الصور</h2>${cases.map(cs=>{const g=pics.filter(x=>(x.case||'بدون عنوان')===cs);return`<h4>${esc(cs)}</h4><div class="cols">${col(g,['pre'])}${col(g,['post'])}${col(g,['xray','other'])}</div>`}).join('')||'<p>—</p>'}</section>`}
+function out(html,name){const t=document.title;document.title=name;$('#pr').innerHTML=html;window.onafterprint=()=>{document.title=t;$('#pr').innerHTML=''};setTimeout(()=>window.print(),500)}
+function printP(){out(sheet(P,PH,null),'Patient-'+P.no)}
+let RPH=[];
+async function rep(){await flush();P=null;await loadAll();RPH=await R(S('photos').getAll());$('#ttl').textContent='The Patients File';
+$('#app').innerHTML=`<button class="l" onclick="back()">← كل المرضى</button><h2>تقرير الطباعة</h2><div class="grid"><label>اليوم<input type="date" id="rd" value="${today()}" onchange="rl()"></label><label>العيادة<select id="rc" onchange="rl()"><option value="">كل العيادات</option>${clinics.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label>الصور<select id="ro"><option value="day">صور اليوم فقط</option><option value="all">كل صور المريض</option></select></label></div><div id="rl"></div><p><button onclick="doPrint()">اطبع / احفظ PDF</button></p>`;rl()}
+function rmatch(){const d=$('#rd').value,c=$('#rc').value;return all.filter(p=>{const vd=(p.visits||[]).filter(v=>v.date===d);const hit=p.firstVisit===d||vd.length||RPH.some(x=>x.pid===p.id&&x.date===d);return hit&&(!c||p.clinic===c||vd.some(v=>v.clinic===c))}).sort((a,b)=>a.no.localeCompare(b.no))}
+function rl(){const m=rmatch();$('#rl').innerHTML=m.length?`<div class="cnt">${m.length} مريض · شيل العلامة عن اللي مش عايز تطبعه</div>`+m.map(p=>`<label class="ck"><input type="checkbox" data-r="${p.id}" checked>${esc(p.name||'بدون اسم')} #${p.no}${p.clinic?' · '+esc(p.clinic):''}</label><br>`).join(''):'<p class="empty">مفيش مرضى متسجلين في اليوم ده.</p>'}
+function doPrint(){const d=$('#rd').value,only=$('#ro').value==='day'?d:null;const ids=[...document.querySelectorAll('[data-r]:checked')].map(x=>x.dataset.r);if(!ids.length)return alert('مفيش مرضى للطباعة');out(ids.map(id=>sheet(all.find(x=>x.id===id),RPH.filter(x=>x.pid===id),only)).join(''),'Patients-'+d)}
+</script></body></html>
